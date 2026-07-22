@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>xBotPark 新板块入口草图</title>
+  <style>
+    :root {
+      --red: #d41422;
+      --black: #191b20;
+      --text: #252a32;
+      --muted: #687282;
+      --line: #e7e9ee;
+      --panel: #fff;
+      --soft: #f5f6f8;
+      --max: 1220px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--soft);
+      color: var(--text);
+      font-size: 14px;
+      line-height: 1.6;
+    }
+    a { color: inherit; text-decoration: none; }
+    .topbar {
+      background: #fff;
+      border-bottom: 1px solid var(--line);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .topbar-inner {
+      width: min(var(--max), calc(100vw - 40px));
+      height: 78px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      gap: 34px;
+    }
+    .logo {
+      min-width: 216px;
+      color: var(--red);
+      font-size: 30px;
+      line-height: 1;
+      font-weight: 900;
+      letter-spacing: 0;
+    }
+    .logo span { color: var(--black); font-weight: 500; }
+    .nav {
+      flex: 1;
+      display: flex;
+      justify-content: center;
+      gap: 34px;
+      color: #4d535d;
+      font-size: 16px;
+      white-space: nowrap;
+    }
+    .nav a.active {
+      color: var(--red);
+      font-weight: 900;
+    }
+    .tools {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      color: #606773;
+      white-space: nowrap;
+    }
+    .search { font-size: 26px; line-height: 1; }
+    .hero {
+      background:
+        linear-gradient(90deg, rgba(212,20,34,.98), rgba(212,20,34,.9)),
+        radial-gradient(circle at 73% 45%, rgba(255,255,255,.2), transparent 36%);
+      color: #fff;
+      overflow: hidden;
+    }
+    .hero-inner {
+      width: min(var(--max), calc(100vw - 40px));
+      min-height: 390px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 420px;
+      gap: 40px;
+      align-items: center;
+    }
+    h1 {
+      margin: 0 0 18px;
+      font-size: 54px;
+      line-height: 1.08;
+      letter-spacing: 0;
+      font-weight: 900;
+    }
+    .hero p {
+      max-width: 680px;
+      margin: 0;
+      color: rgba(255,255,255,.88);
+      font-size: 18px;
+    }
+    .visual {
+      height: 260px;
+      position: relative;
+    }
+    .building {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 190px;
+      border: 5px solid #111;
+      border-bottom: 0;
+      background:
+        repeating-linear-gradient(90deg, rgba(0,0,0,.14) 0 2px, transparent 2px 54px),
+        repeating-linear-gradient(0deg, #fff 0 28px, #f2e7dd 28px 50px);
+      box-shadow: 12px 14px 0 rgba(0,0,0,.18);
+    }
+    .building::before {
+      content: "";
+      position: absolute;
+      left: 40px;
+      top: -48px;
+      width: 96px;
+      height: 96px;
+      border: 5px solid #111;
+      border-radius: 50%;
+      background: #fff9d8;
+    }
+    .drone {
+      position: absolute;
+      right: 8px;
+      top: 14px;
+      width: 160px;
+      height: 56px;
+      border-bottom: 5px solid #111;
+    }
+    .drone::before,
+    .drone::after {
+      content: "";
+      position: absolute;
+      top: -17px;
+      width: 44px;
+      height: 44px;
+      border: 5px solid #111;
+      border-radius: 50%;
+    }
+    .drone::before { left: -16px; }
+    .drone::after { right: -16px; }
+    .section {
+      width: min(var(--max), calc(100vw - 40px));
+      margin: 0 auto 56px;
+    }
+    .entry-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+      margin-top: -66px;
+      position: relative;
+      z-index: 3;
+    }
+    .entry-card {
+      min-height: 210px;
+      border: 1px solid var(--line);
+      border-top: 6px solid var(--red);
+      border-radius: 8px;
+      background: var(--panel);
+      padding: 24px;
+      box-shadow: 0 14px 34px rgba(26,31,42,.1);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .entry-card.primary { border-top-color: var(--black); }
+    .kicker {
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 900;
+      text-transform: uppercase;
+    }
+    .entry-card h2 {
+      margin: 0;
+      font-size: 30px;
+      line-height: 1.15;
+      letter-spacing: 0;
+    }
+    .entry-card p {
+      margin: 0;
+      color: var(--muted);
+      flex: 1;
+    }
+    .entry-link {
+      width: fit-content;
+      min-height: 40px;
+      display: inline-flex;
+      align-items: center;
+      border-radius: 4px;
+      padding: 0 16px;
+      color: #fff;
+      background: var(--red);
+      font-weight: 900;
+    }
+    .primary .entry-link { background: var(--black); }
+    @media (max-width: 900px) {
+      .topbar-inner { height: auto; padding: 14px 0; flex-wrap: wrap; gap: 14px; }
+      .nav { order: 3; width: 100%; justify-content: flex-start; overflow-x: auto; gap: 22px; }
+      .hero-inner { grid-template-columns: 1fr; padding: 42px 0 88px; }
+      .visual { display: none; }
+      .entry-grid { grid-template-columns: 1fr; }
+      h1 { font-size: 38px; }
+    }
+    @media (max-width: 560px) {
+      .topbar-inner, .hero-inner, .section { width: calc(100vw - 24px); }
+      .logo { min-width: auto; font-size: 24px; }
+      h1 { font-size: 31px; }
+      .hero p { font-size: 15px; }
+      .entry-grid { margin-top: -48px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="logo" href="#">XBOT<span>PARK</span></a>
+      <nav class="nav" aria-label="主导航">
+        <a href="#">关于我们</a>
+        <a href="#">创业大家庭</a>
+        <a href="#">人才培养</a>
+        <a href="#">科创训练营</a>
+        <a href="#">最新动态</a>
+        <a class="active" href="检测认证.html">检测认证</a>
+      </nav>
+      <div class="tools">
+        <span class="search">⌕</span>
+        <span>中 | EN</span>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-inner">
+        <div>
+          <h1>XBOTPARK<br>共享实验室服务入口</h1>
+          <p>围绕基地项目、硬科技创业团队和工程师用户，新增检测认证、不凡智库、不凡商城三个入口，承接测试预约、技术问答和仪器采购需求。</p>
+        </div>
+        <div class="visual" aria-hidden="true">
+          <div class="drone"></div>
+          <div class="building"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" aria-label="三个新板块入口">
+      <div class="entry-grid">
+        <article class="entry-card primary">
+          <div class="kicker">Testing & Certification</div>
+          <h2>检测认证</h2>
+          <p>用户进入后选择测试项目并提交预约申请，后续数据进入后台，由共享实验室进行审核、服务处理和报告管理。</p>
+          <a class="entry-link" href="检测认证.html">进入板块</a>
+        </article>
+        <article class="entry-card">
+          <div class="kicker">Bufan Think Tank</div>
+          <h2>不凡智库</h2>
+          <p>承接工程师真实问题、专家响应、测试方案咨询和案例沉淀，帮助用户在检测前明确技术需求。</p>
+          <a class="entry-link" href="#">敬请期待</a>
+        </article>
+        <article class="entry-card">
+          <div class="kicker">Bufan Mall</div>
+          <h2>不凡商城</h2>
+          <p>承接测试设备、仪器耗材和基地用户专属采购服务，后续可按 xBotPark 来源识别优惠规则。</p>
+          <a class="entry-link" href="#">敬请期待</a>
+        </article>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

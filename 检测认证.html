@@ -1,0 +1,656 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>xBotPark 检测认证</title>
+  <style>
+    :root {
+      --red: #d41422;
+      --red-dark: #a90f19;
+      --black: #16181d;
+      --text: #252a32;
+      --muted: #6b7280;
+      --line: #e5e7eb;
+      --bg: #f3f4f6;
+      --panel: #fff;
+      --max: 1200px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 14px;
+      line-height: 1.55;
+    }
+    a { color: inherit; text-decoration: none; }
+    button, input, select, textarea { font: inherit; }
+    button { cursor: pointer; }
+    .topbar {
+      background: #fff;
+      border-bottom: 1px solid var(--line);
+    }
+    .topbar-inner {
+      width: min(var(--max), calc(100vw - 40px));
+      height: 72px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      gap: 30px;
+    }
+    .logo {
+      min-width: 210px;
+      color: var(--red);
+      font-size: 28px;
+      line-height: 1;
+      font-weight: 900;
+      letter-spacing: 0;
+    }
+    .logo span { color: var(--black); font-weight: 500; }
+    .nav {
+      flex: 1;
+      display: flex;
+      justify-content: center;
+      gap: 32px;
+      color: #4b515c;
+      font-size: 15px;
+      white-space: nowrap;
+    }
+    .nav a.active {
+      color: var(--red);
+      font-weight: 900;
+    }
+    .lang { color: #606773; white-space: nowrap; }
+    .banner {
+      background:
+        linear-gradient(90deg, rgba(212,20,34,.98), rgba(212,20,34,.88)),
+        radial-gradient(circle at 42% 20%, rgba(255,255,255,.2), transparent 30%),
+        #d41422;
+      color: #fff;
+    }
+    .banner-inner {
+      width: min(var(--max), calc(100vw - 40px));
+      min-height: 170px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 560px;
+      gap: 34px;
+      align-items: center;
+      padding: 22px 0;
+    }
+    h1 {
+      margin: 0 0 8px;
+      font-size: 38px;
+      line-height: 1.15;
+      letter-spacing: 0;
+    }
+    .banner p {
+      margin: 0;
+      max-width: 540px;
+      color: rgba(255,255,255,.86);
+      font-size: 16px;
+    }
+    .flow {
+      min-height: 106px;
+      border: 1px solid rgba(255,255,255,.3);
+      border-radius: 8px;
+      background: rgba(255,255,255,.12);
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      align-items: center;
+      gap: 8px;
+      padding: 14px;
+    }
+    .flow-step {
+      text-align: center;
+      position: relative;
+      min-width: 0;
+    }
+    .flow-step:not(:last-child)::after {
+      content: "";
+      position: absolute;
+      right: -10px;
+      top: 24px;
+      width: 22px;
+      height: 2px;
+      background: rgba(255,255,255,.55);
+    }
+    .flow-icon {
+      width: 48px;
+      height: 48px;
+      margin: 0 auto 7px;
+      border-radius: 50%;
+      border: 2px solid #fff;
+      background: #fff;
+      color: var(--red);
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      font-size: 18px;
+    }
+    .flow-step strong {
+      display: block;
+      color: #fff;
+      font-size: 13px;
+      white-space: nowrap;
+    }
+    .catbar {
+      background: var(--black);
+      color: #fff;
+    }
+    .catbar-inner {
+      width: min(var(--max), calc(100vw - 40px));
+      height: 48px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      gap: 34px;
+      font-weight: 800;
+      white-space: nowrap;
+      overflow-x: auto;
+    }
+    .catbar a {
+      height: 48px;
+      display: inline-flex;
+      align-items: center;
+      padding: 0 22px;
+      color: #fff;
+    }
+    .catbar a.active {
+      background: var(--red);
+    }
+    .layout {
+      width: min(var(--max), calc(100vw - 40px));
+      margin: 24px auto 50px;
+      display: block;
+    }
+    .side,
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      box-shadow: 0 8px 22px rgba(27,34,45,.05);
+    }
+    .side {
+      position: sticky;
+      top: 18px;
+      padding: 14px;
+    }
+    .side h3 {
+      margin: 0 0 12px;
+      font-size: 18px;
+    }
+    .side a {
+      min-height: 38px;
+      display: flex;
+      align-items: center;
+      border-radius: 4px;
+      padding: 0 10px;
+      color: #4d5664;
+    }
+    .side a.active,
+    .side a:hover {
+      background: #fff1f2;
+      color: var(--red);
+      font-weight: 900;
+    }
+    .main { display: grid; gap: 18px; }
+    .section-head {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 18px;
+      margin-bottom: 14px;
+    }
+    .section-head h2 {
+      margin: 0;
+      font-size: 26px;
+      line-height: 1.2;
+    }
+    .section-head p {
+      margin: 6px 0 0;
+      color: var(--muted);
+    }
+    .tag {
+      min-height: 30px;
+      display: inline-flex;
+      align-items: center;
+      border-radius: 999px;
+      padding: 0 12px;
+      background: #fff1f2;
+      color: var(--red);
+      font-weight: 900;
+      white-space: nowrap;
+    }
+    .service-tabs {
+      display: grid;
+      grid-template-columns: 165px repeat(3, minmax(0, 1fr));
+      width: 100%;
+      min-height: 58px;
+      overflow: hidden;
+      border-bottom: 2px solid var(--line);
+      margin-top: 8px;
+    }
+    .service-tabs span {
+      display: grid;
+      place-items: center;
+      color: #fff;
+      background: var(--black);
+      font-size: 18px;
+      font-weight: 900;
+      letter-spacing: 0;
+    }
+    .service-tabs span.active {
+      background: var(--red);
+    }
+    .product-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+    .card {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      overflow: hidden;
+      box-shadow: 0 8px 18px rgba(30,36,48,.06);
+    }
+    .thumb {
+      height: 138px;
+      margin: 14px;
+      border: 2px solid var(--red);
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      background:
+        linear-gradient(135deg, transparent 0 75%, var(--black) 75% 88%, transparent 88%),
+        #fff;
+      color: var(--black);
+      font-size: 36px;
+      font-weight: 900;
+      letter-spacing: 0;
+    }
+    .card-body { padding: 0 14px 14px; }
+    .card h3 {
+      margin: 0 0 6px;
+      color: var(--red);
+      font-size: 18px;
+      line-height: 1.25;
+    }
+    .card p {
+      min-height: 44px;
+      margin: 0 0 12px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .price-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .price {
+      color: var(--black);
+      font-size: 19px;
+      font-weight: 900;
+    }
+    .apply-btn {
+      min-height: 32px;
+      border: 0;
+      border-radius: 999px;
+      padding: 0 13px;
+      color: #fff;
+      background: var(--red);
+      font-weight: 900;
+    }
+    .detail {
+      padding: 22px;
+    }
+    .detail-grid {
+      display: grid;
+      grid-template-columns: 320px minmax(0, 1fr);
+      gap: 24px;
+      align-items: start;
+    }
+    .detail-visual {
+      height: 260px;
+      border: 2px solid var(--red);
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      color: var(--black);
+      background: #fff;
+      font-size: 72px;
+      font-weight: 900;
+    }
+    .detail h2 {
+      margin: 0 0 10px;
+      color: var(--red);
+      font-size: 28px;
+    }
+    .price-band {
+      margin: 18px 0;
+      padding: 16px 18px;
+      background: #f5f5f5;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .price-band span { color: var(--muted); }
+    .price-band strong {
+      color: var(--red);
+      font-size: 32px;
+    }
+    .option-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    .option {
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      padding: 10px 12px;
+      color: #3d4652;
+    }
+    .option b {
+      display: block;
+      color: var(--black);
+      margin-top: 4px;
+    }
+    .notice {
+      border-left: 4px solid var(--red);
+      background: #fff1f2;
+      padding: 12px;
+      color: #7e1a22;
+      font-weight: 700;
+    }
+    .form {
+      padding: 22px;
+    }
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .field.full { grid-column: 1 / -1; }
+    label {
+      display: block;
+      margin-bottom: 6px;
+      color: #384150;
+      font-weight: 900;
+    }
+    input, select, textarea {
+      width: 100%;
+      border: 1px solid #d9dee7;
+      border-radius: 4px;
+      background: #fff;
+      color: var(--text);
+      outline: none;
+    }
+    input, select { height: 40px; padding: 0 11px; }
+    textarea {
+      min-height: 90px;
+      padding: 10px 11px;
+      resize: vertical;
+    }
+    .submit-row {
+      margin-top: 18px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .submit {
+      min-height: 42px;
+      border: 0;
+      border-radius: 4px;
+      padding: 0 22px;
+      color: #fff;
+      background: var(--red);
+      font-weight: 900;
+    }
+    .ghost {
+      min-height: 42px;
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      padding: 0 18px;
+      color: #4d5664;
+      background: #fff;
+      font-weight: 800;
+    }
+    .success {
+      display: none;
+      margin-top: 14px;
+      border: 1px solid #f2b9bf;
+      border-radius: 6px;
+      background: #fff1f2;
+      color: #7e1a22;
+      padding: 12px;
+      font-weight: 900;
+    }
+    .success.show { display: block; }
+    @media (max-width: 980px) {
+      .topbar-inner { height: auto; padding: 14px 0; flex-wrap: wrap; gap: 14px; }
+      .nav { order: 3; width: 100%; justify-content: flex-start; overflow-x: auto; gap: 22px; }
+      .banner-inner, .layout, .detail-grid { grid-template-columns: 1fr; }
+      .flow, .product-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .side { position: static; }
+    }
+    @media (max-width: 620px) {
+      .topbar-inner, .banner-inner, .catbar-inner, .layout { width: calc(100vw - 24px); }
+      .logo { min-width: auto; font-size: 24px; }
+      h1 { font-size: 30px; }
+      .flow, .product-grid, .form-grid, .option-grid { grid-template-columns: 1fr; }
+      .flow-step:not(:last-child)::after { display: none; }
+      .section-head { align-items: start; flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="logo" href="index.html">XBOT<span>PARK</span></a>
+      <nav class="nav" aria-label="主导航">
+        <a href="index.html">首页</a>
+        <a href="#">关于我们</a>
+        <a href="#">创业大家庭</a>
+        <a href="#">最新动态</a>
+        <a class="active" href="#">检测认证</a>
+      </nav>
+      <div class="lang">中 | EN</div>
+    </div>
+  </header>
+
+  <section class="banner">
+    <div class="banner-inner">
+      <div>
+        <h1>检测认证</h1>
+        <p>用户选择测试项目并提交申请后，数据进入后台。共享实验室可按申请时间、申请项目、审核状态、是否通过、报告状态进行处理。</p>
+      </div>
+      <div class="flow" aria-label="服务流程">
+        <div class="flow-step"><div class="flow-icon">01</div><strong>提交项目</strong></div>
+        <div class="flow-step"><div class="flow-icon">02</div><strong>在线支付</strong></div>
+        <div class="flow-step"><div class="flow-icon">03</div><strong>填写申请表</strong></div>
+        <div class="flow-step"><div class="flow-icon">04</div><strong>服务</strong></div>
+        <div class="flow-step"><div class="flow-icon">05</div><strong>下载报告</strong></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="catbar">
+    <div class="catbar-inner">
+      <a class="active" href="#projects">01 提交项目</a>
+      <a href="#form">02 在线支付</a>
+      <a href="#form">03 填写申请表</a>
+      <a href="#detail">04 服务</a>
+      <a href="#detail">05 下载报告</a>
+    </div>
+  </div>
+
+  <main class="layout">
+    <div class="main">
+      <section id="projects">
+        <div class="section-head">
+          <div>
+            <h2>测试项目</h2>
+            <p>具体测试项目和付费金额待对方提供，当前用于网页形式确认。</p>
+          </div>
+        </div>
+        <div class="product-grid" id="productGrid"></div>
+      </section>
+
+      <section id="detail" class="panel detail">
+        <div class="detail-grid">
+          <div class="detail-visual" id="detailTag">LAB</div>
+          <div>
+            <h2 id="detailTitle">样机功能验证</h2>
+            <p id="detailDesc">适合对工程样机进行基础功能、运行状态和关键参数验证。</p>
+            <div class="price-band">
+              <span>参考价格</span>
+              <strong id="detailPrice">待报价</strong>
+            </div>
+            <div class="option-grid">
+              <div class="option">测试方式<b id="detailMode">现场 / 寄样</b></div>
+              <div class="option">后台状态<b>待审核</b></div>
+              <div class="option">是否通过<b>人工确认</b></div>
+              <div class="option">报告形式<b>电子报告下载</b></div>
+            </div>
+            <div class="notice" id="detailNotice">提交后由共享实验室审核设备能力、样品条件、排期和价格，审核通过后再确认测试安排。</div>
+          </div>
+        </div>
+      </section>
+
+      <section id="form" class="panel form">
+        <div class="section-head">
+          <div>
+            <h2>填写申请表</h2>
+            <p>草图表单不连接真实后台，仅用于确认字段和流程。</p>
+          </div>
+        </div>
+        <form id="applyForm">
+          <div class="form-grid">
+            <div class="field">
+              <label for="name">申请人</label>
+              <input id="name" required placeholder="请输入姓名" />
+            </div>
+            <div class="field">
+              <label for="phone">联系方式</label>
+              <input id="phone" required placeholder="手机 / 微信 / 企业微信" />
+            </div>
+            <div class="field">
+              <label for="org">公司/机构/团队</label>
+              <input id="org" placeholder="请输入单位名称" />
+            </div>
+            <div class="field">
+              <label for="project">申请项目</label>
+              <select id="project"></select>
+            </div>
+            <div class="field">
+              <label for="pay">支付状态</label>
+              <select id="pay">
+                <option>待确认金额后支付</option>
+                <option>已在线支付</option>
+                <option>线下对公支付</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="method">测试方式</label>
+              <select id="method">
+                <option>现场测试</option>
+                <option>寄样测试</option>
+                <option>暂不确定，需要推荐</option>
+              </select>
+            </div>
+            <div class="field full">
+              <label for="need">测试需求</label>
+              <textarea id="need" placeholder="请描述样品信息、测试目的、期望时间、已有方案或参数要求。"></textarea>
+            </div>
+          </div>
+          <div class="submit-row">
+            <button class="submit" type="submit">提交项目</button>
+            <button class="ghost" type="button" id="demo">填充示例</button>
+          </div>
+          <div class="success" id="success">申请已提交。后台可查看申请时间、申请项目、支付状态、申请表内容、服务状态和报告下载状态。</div>
+        </form>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    const projects = [
+      ["LAB", "样机功能验证", "基础功能、运行状态和关键参数验证。", "待报价", "现场 / 寄样"],
+      ["REL", "可靠性测试", "连续运行、寿命初筛和异常复现。", "人工报价", "现场优先"],
+      ["MAT", "结构/材料基础测试", "结构件、材料样品、外壳部件基础测试。", "待确认", "寄样 / 现场"],
+      ["EE", "电子电气性能测试", "电源、控制板、传感器等基础测试。", "待报价", "现场测试"],
+      ["ENV", "环境适应性测试", "温度、湿度、振动等环境验证。", "人工报价", "现场 / 寄样"],
+      ["SHIP", "工程样品寄样测试", "无法到场时提交寄样信息后审核。", "待确认", "寄样测试"],
+      ["QA", "测试方案咨询", "不确定测试方法时先做方案梳理。", "免费初筛", "线上沟通"],
+      ["CE", "第三方检测认证转接", "共享实验室无法承接时转接外部认证。", "按项目报价", "外部转接"]
+    ];
+    const grid = document.getElementById("productGrid");
+    const select = document.getElementById("project");
+    const detail = {
+      tag: document.getElementById("detailTag"),
+      title: document.getElementById("detailTitle"),
+      desc: document.getElementById("detailDesc"),
+      price: document.getElementById("detailPrice"),
+      mode: document.getElementById("detailMode"),
+      notice: document.getElementById("detailNotice")
+    };
+    function choose(index) {
+      const item = projects[index];
+      detail.tag.textContent = item[0];
+      detail.title.textContent = item[1];
+      detail.desc.textContent = item[2];
+      detail.price.textContent = item[3];
+      detail.mode.textContent = item[4];
+      detail.notice.textContent = item[1] + "提交后进入后台审核，服务和报告下载状态由工作人员更新。";
+      select.value = item[1];
+      document.querySelectorAll(".card").forEach((card, i) => {
+        card.style.borderColor = i === index ? "var(--red)" : "var(--line)";
+      });
+    }
+    projects.forEach((item, index) => {
+      const card = document.createElement("article");
+      card.className = "card";
+      card.innerHTML = `
+        <div class="thumb">${item[0]}</div>
+        <div class="card-body">
+          <h3>${item[1]}</h3>
+          <p>${item[2]}</p>
+          <div class="price-row">
+            <span class="price">${item[3]}</span>
+            <button class="apply-btn" type="button">提交项目</button>
+          </div>
+        </div>
+      `;
+      card.querySelector("button").addEventListener("click", () => {
+        choose(index);
+        document.getElementById("detail").scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+      grid.appendChild(card);
+      const option = document.createElement("option");
+      option.textContent = item[1];
+      select.appendChild(option);
+    });
+    select.addEventListener("change", () => {
+      const index = projects.findIndex(item => item[1] === select.value);
+      if (index >= 0) choose(index);
+    });
+    choose(0);
+    document.getElementById("demo").addEventListener("click", () => {
+      document.getElementById("name").value = "陈雪稳";
+      document.getElementById("phone").value = "企业微信 / 手机待补充";
+      document.getElementById("org").value = "xBotPark 基地项目团队";
+      document.getElementById("need").value = "希望验证工程样机基础功能和连续运行稳定性，具体金额待共享实验室确认。";
+    });
+    document.getElementById("applyForm").addEventListener("submit", event => {
+      event.preventDefault();
+      document.getElementById("success").classList.add("show");
+    });
+  </script>
+</body>
+</html>
